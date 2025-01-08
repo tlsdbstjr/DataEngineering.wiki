@@ -6,7 +6,87 @@
 
 ## M1
 
+### 개요
+
 pandas와 matplotlib을 이용하여 데이터를 가공하고 시각화 하여 출력하는 과정을 다룬다.
+
+### 과정
+
+#### pandas 사용해보기
+
+pandas를 이용해서 데이터프레임의 각종 멤버변수와 멤버함수를 다뤄본다.
+
+* .head(n), .tail(n)
+> n번 열만큼 출력하는 멤버변수이다.
+
+* .shape
+> 데이터프레임의 행, 열 개수를 반환한다.
+
+* .columns
+> 데이터프레임의 column의 이름을 리스트로 반환한다. 새로운 리스트를 대입하면 리스트 내용에 맞춰 column명이 변화한다. 비슷하게 .index로 row의 이름도 확인할 수 있다.
+
+* .info(), .dtyptes
+> 각 column의 정보를 확인하는 함수이다. info를 쓰면 각 column별로 이름은 무엇인지, 데이터는 몇개가 있는지, 데이터 타입은 몇개인지를 알려준다. dtypes를 쓰면 간단하게 각 column별 데이터 타입을 알려준다.
+
+* .describe()
+> 각 column data의 통계량을 출력한다.
+
+* 각 변수들 간의 상관 관계를 알아 보기 위해 상관계수를 구하는 표를 출력하세요.
+> 이 부분은 기능 요구사항의 맨 마지막 부분이지만 pandas의 기능을 이용하는 부분이므로 이 부분으로 옮겨졌다. .corr()함수를 이용하면 된다. 파라미터로 method를 지정할 수 있는데 pearson / kendall / spearman 셋 중 하나로 지정 가능하다.
+
+#### 데이터 가공하기
+
+기어 수와 변속기 조건에 따른 자동차 모델 수를 구해본다.
+원하는 데이터는 (기어 수, 변속기 조건) 순서 쌍에 대한 자동차 모델의 개수이다.
+
+우선 간단하게 crosstab 함수로 데이터를 가공할 수 있다.
+```
+gearDataCrosstab = pd.crosstab(index = [mtcars.gear, mtcars.am], columns = [''])
+```
+gearDataCrosstab 변수에는 index를 (gear, am)을 순서쌍으로 갖고, 이름 없는 column 하나를 가진 데이터프레임이 생성된다. column 데이터는 index조건을 만족하는 자동차의 대수가 기록되어 있다.
+cross tab을 쓰지 않고 이러한 데이터를 얻고 싶다면 다음과 같이 데이터를 가공해 볼 수 있다.
+```
+gearData = pd.DataFrame()
+for i in mtcars['am'].value_counts().index:
+    gearData = pd.concat([gearData, mtcars[mtcars['am'] == i]['gear'].value_counts().rename('am: '+str(i))],
+                   axis = 1)
+```
+우선 빈 데이터 프레임을 만들어 두고, am의 종류에 따라 반복문 내부 내용을 반복하게 된다. am의 종류를 만족하는 데이터 중 각 gear 수를 가진 차의 개수를 얻고 이를 데이터 프레임에 계속해서 열로 붙이는 것이다. 그러면 기어수와 변속기 조건에 따른 자동차 모델 수를 얻을 수 있다.
+
+#### matplotlib 사용하기
+
+* 결과값을 바 그래프로 그리세요. 타이틀은 '# of Cars by Gear x Transmission'로, x축 레이블은 '(Gear, Auto Transmission)', y축 레이블은 '# of Cars'로 만드세요.
+> 다음을 실행하면 된다.
+```
+gearDataCrosstab.plot(kind = "bar", title = '# of Cars by Gear', xlabel = '(Gear, Auto Transmission)', ylabel = '# of Cars')
+plt.show()
+```
+
+* 데이터셋에 포함된 모든 features의 히스토그램을 그리세요.
+> subplots 함수를 잘 이용해야 한다.
+```
+histMtcar = mtcars.copy()
+del histMtcar["name"]
+
+fig, axs = plt.subplots(3,4,figsize=(20, 10))
+#fig.subplots_adjust(wspace = 0.25, hspace = 0.25)
+plt.suptitle('Histograms of Variables', fontsize = 20)
+
+for num, idx in enumerate(histMtcar.columns):
+    plt.subplot(3,4,num + 1)
+    mtcars[idx].plot(kind = "hist", title = idx)
+plt.show()
+```
+> 인자로 세로로 표시할 그래프의 개수, 가로로 표시할 그래프의 개수, figsize로 전체 그래프의 크기를 튜플로 넣어준다. 그 후, 히스토그램에 표시해 줄 데이터를 반복문을 이용해 잘 출력해주면 된다. 이때, subplot함수를 이용해서 위치를 지정해 줄 수 있다.
+
+* scatter 차트를 그리세요.
+> pandas와 matplotlib을 이용하여 쉽게 그릴 수 있다.
+```
+df.plot(kind = "scatter", x = '?', y = '?')
+plt.show()
+``` 
+> 기존 데이터 프레임에 plot함수를 이용하여 바로 그래프로 출력 가능하다. x축에 원하는 column을, y축에 원하는 column을 이름으로 각각 기입해주면 손쉽게 그래프로 나오게 된다.
+
 
 
 ## M2
