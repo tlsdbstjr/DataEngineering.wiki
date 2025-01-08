@@ -19,8 +19,10 @@ sql과 관련된 튜토리얼을 진행한다.
 
 ## M3
 
+### 개요
 wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와서 gdp가 100B$ 이상인 국가의 리스트를 출력하고, 지역별 GDP 상위 5개국의 평균 GDP를 출력하는 프로그램을 작성하였다.
 
+### ETL단계
 ||단계|wikipedia|IMF|
 |-|--|---------------------|-----------------|
 |E|추출|wikipedia html table|IMF API json data|
@@ -45,3 +47,49 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 * Load는 공통으로 Transform에서 받은 데이터프레임을 다시 데이터 베이스로 저장한다.
 * region 정보는 별도로 [ISO-3166-Countries-with-Regional-Codes](https://github.com/lukes/ISO-3166-Countries-with-Regional-Codes) 레포지토리에서 얻어온 csv파일을 읽어와서 데이터 프레임으로 변환한 뒤, load함수를 이용해서 데이터 베이스에 저장한다.
 * 이후, 원하는 데이터는 sql 쿼리문으로 얻어온다.
+
+### 데이터 가공
+
+wikipedia에서 받아온 데이터는 row 하나가 각 국가를 의미하고 column으로는 gdp데이터, 국가 지역 구분 정보가 모두 들어있다. GDP가 100B$를 넘는 row를 출력하기 위해서는 조건문을 이용해서 데이터 프레임의 일부를 받아오는 기능을 사용하였다.
+```
+df[df['gdp'] >= 100.0]['country']
+```
+또한 각 지역별 top5 GDP를 받아오기 위해서는 Group by 함수를 두번 이용해 지역별 top 5 국가를 추리고, 지역별 평균을 찾았다.
+```
+top5 = gdpData.groupby('Geographical subregion').apply(lambda x: x.sort_values('IMF Forecast').head(5))
+top5 = top5.reset_index(level = 0, drop=True)
+top5 = top5.groupby('Geographical subregion')['IMF Forecast'].mean()
+```
+
+반면, 데이터베이스를 이용한 IMF데이터 가공을 위해서는 SQL 쿼리문을 이용해서 처리했다.
+```
+SELECT DISTINCT i.name
+FROM imf_gdp g
+JOIN iso_country_name i ON i."alpha-3" = g.country
+WHERE g."2024" >= 100.0;
+```
+위의 방법을 이용해서 2024년도에 100.0 Bilion을 넘는 데이터의 국가명을 출력해준다.
+```
+WITH ranked_countries AS (
+    SELECT 
+        g.country,
+        i."sub-region",
+        g."1980" as gdp,
+        RANK() OVER (PARTITION BY i."sub-region" ORDER BY g."1980" DESC) as rank
+    FROM imf_gdp g
+    JOIN iso_country_name i ON i."alpha-3" = g.country
+    WHERE g."1980" IS NOT NULL
+)
+SELECT 
+    "sub-region",
+    COUNT(country) as country_count,
+    ROUND(AVG(gdp), 2) as avg_gdp
+FROM ranked_countries
+WHERE rank <= 5
+GROUP BY "sub-region"
+ORDER BY avg_gdp DESC;"
+```
+
+### 고찰
+
+IMF에서 넘겨주는 데이터는 국가명을 알파벳 3글자로 보내준다. ISO 기준과 부합하는 이름이라 ISO 자료와 맵핑이 쉬웠다. 반면에 유저가 작성하는 wikipedia의 경우에는 통일된 국가명 기준이 없어서 매칭이 잘 되지 않았다. 당장 미국부터 매칭이 되지 않는다. 표준화의 중요성을 느낄 수 있었지만, 데이터 프로덕트를 만드는 과정은 결국 표준이 없는 데이터를 표준으로 가공해야 할 수도 있다. 데이터의 예외처리를 세심하게 할 필요가 있음을 느꼈다.
