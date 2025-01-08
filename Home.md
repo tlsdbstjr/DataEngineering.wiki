@@ -2,7 +2,7 @@
 
 # 0,1 주차
 
-## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/0,1주차)
+## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/0,1주차%20회고)
 
 ## M1
 
