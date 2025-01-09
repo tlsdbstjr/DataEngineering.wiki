@@ -137,7 +137,7 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 
 위와 같이 ETL 단계를 정의했고 이에 따라 프로그램을 작성하였다.
 
-![etl flow from wikipedia to json](https://github.com/tlsdbstjr/DataEngineering/blob/main/W1/M3/wikipedia%20etl%20flow.png?raw=true)
+![etl flow from wikipedia to json](https://github.com/tlsdbstjr/DataEngineering/blob/main/wiki_image/W1/wikipedia%20etl%20flow.png?raw=true)
 
 * Extract 함수는 같은 홈페이지에서 표를 받아오는 것이기 때문에 url만 달리하여 똑같이 사용한다.
 * Transform 함수는 받아온 표를 pandas 데이터프레임으로 만들고, 데이터 내부의 주석을 지운다.
@@ -146,7 +146,7 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 * 이후 load 함수를 실행하여 json으로 파일을 저장한다.
 * Transform 하면서 나온 데이터프레임을 이용해서 원하는 정보를 출력한다.
 
-![elt flow from IMF api to database](https://github.com/tlsdbstjr/DataEngineering/blob/main/W1/M3/IMF%20etl%20flow.png?raw=true)
+![elt flow from IMF api to database](https://github.com/tlsdbstjr/DataEngineering/blob/main/wiki_image/W1/IMF%20etl%20flow.png?raw=true)
 
 * Extract는 url에 요청을 보내면 json으로 데이터를 받아오기 때문에 json 형식의 파일을 반환한다.
 * Transform은 받은 json 형식의 파일을 데이터프레임으로 저장한다. 이때, 데이터 처리를 용이하게 하기 위해 transpose를 한다. (최종적으로 함수 반환시 각 열은 년도 정보, 각 행은 국가 정보를 의미한다)
