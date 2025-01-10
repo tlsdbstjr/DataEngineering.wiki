@@ -168,13 +168,14 @@ top5 = top5.groupby('Geographical subregion')['IMF Forecast'].mean()
 ```
 
 반면, 데이터베이스를 이용한 IMF데이터 가공을 위해서는 SQL 쿼리문을 이용해서 처리했다.
+다음은 2024년 GDP데이터 중 100.0 Billion 달러를 넘는 데이터를 가진 국가명을 받아오는 쿼리이다.
 ```sql
 SELECT DISTINCT i.name
 FROM imf_gdp g
 JOIN iso_country_name i ON i."alpha-3" = g.country
 WHERE g."2024" >= 100.0;
 ```
-위의 방법을 이용해서 2024년도에 100.0 Bilion을 넘는 데이터의 국가명을 출력해준다.
+다음은 1980년 GDP데이터에서 각 sub-region별 상위 5개국 GDP의 평균을 가져오는 쿼리문이다.
 ```sql
 WITH ranked_countries AS (
     SELECT 
@@ -195,6 +196,7 @@ WHERE rank <= 5
 GROUP BY "sub-region"
 ORDER BY avg_gdp DESC;"
 ```
+쿼리로 받아온 데이터를 유저에게 보기 쉬운 방식으로 보여준다.
 
 ### 고찰
 
