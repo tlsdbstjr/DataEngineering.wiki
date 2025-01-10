@@ -162,8 +162,7 @@ df[df['gdp'] >= 100.0]['country']
 ```
 또한 각 지역별 top5 GDP를 받아오기 위해서는 Group by 함수를 두번 이용해 지역별 top 5 국가를 추리고, 지역별 평균을 찾았다.
 ```python
-top5 = gdpData.groupby('Geographical subregion').apply(lambda x: x.sort_values('IMF Forecast').head(5))
-top5 = top5.reset_index(level = 0, drop=True)
+top5 = gdpData.groupby('Geographical subregion').head(5)
 top5 = top5.groupby('Geographical subregion')['IMF Forecast'].mean()
 ```
 
