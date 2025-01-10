@@ -40,12 +40,12 @@ pandas를 이용해서 데이터프레임의 각종 멤버변수와 멤버함수
 원하는 데이터는 (기어 수, 변속기 조건) 순서 쌍에 대한 자동차 모델의 개수이다.
 
 우선 간단하게 crosstab 함수로 데이터를 가공할 수 있다.
-```
+```python
 gearDataCrosstab = pd.crosstab(index = [mtcars.gear, mtcars.am], columns = [''])
 ```
 gearDataCrosstab 변수에는 index를 (gear, am)을 순서쌍으로 갖고, 이름 없는 column 하나를 가진 데이터프레임이 생성된다. column 데이터는 index조건을 만족하는 자동차의 대수가 기록되어 있다.
 cross tab을 쓰지 않고 이러한 데이터를 얻고 싶다면 다음과 같이 데이터를 가공해 볼 수 있다.
-```
+```python
 gearData = pd.DataFrame()
 for i in mtcars['am'].value_counts().index:
     gearData = pd.concat([gearData, mtcars[mtcars['am'] == i]['gear'].value_counts().rename('am: '+str(i))],
@@ -57,14 +57,14 @@ for i in mtcars['am'].value_counts().index:
 
 * 결과값을 바 그래프로 그리세요. 타이틀은 '# of Cars by Gear x Transmission'로, x축 레이블은 '(Gear, Auto Transmission)', y축 레이블은 '# of Cars'로 만드세요.
 > 다음을 실행하면 된다.
-```
+```python
 gearDataCrosstab.plot(kind = "bar", title = '# of Cars by Gear', xlabel = '(Gear, Auto Transmission)', ylabel = '# of Cars')
 plt.show()
 ```
 
 * 데이터셋에 포함된 모든 features의 히스토그램을 그리세요.
 > subplots 함수를 잘 이용해야 한다.
-```
+```python
 histMtcar = mtcars.copy()
 del histMtcar["name"]
 
@@ -81,7 +81,7 @@ plt.show()
 
 * scatter 차트를 그리세요.
 > pandas와 matplotlib을 이용하여 쉽게 그릴 수 있다.
-```
+```python
 df.plot(kind = "scatter", x = '?', y = '?')
 plt.show()
 ``` 
@@ -139,7 +139,7 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 
 ![etl flow from wikipedia to json](https://github.com/tlsdbstjr/DataEngineering/blob/main/wiki_image/W1/wikipedia%20etl%20flow.png?raw=true)
 
-* Extract 함수는 같은 홈페이지에서 표를 받아오는 것이기 때문에 url만 달리하여 똑같이 사용한다.
+* Extract 함수는 같은 홈페이지에서 표를 받아오는 것이기 때문에 url만 달리하여 똑같이 사용한다. 이때, 처음 받는 것이라면 디스크에 받아온 데이터를 저장하고 나중에 다시 받아올 때, http 헤더의 if-Modified-Since 요소를 사용하여 서버쪽에서 업데이트 되지 않았다면 디스크 IO로 처리한다.
 * Transform 함수는 받아온 표를 pandas 데이터프레임으로 만들고, 데이터 내부의 주석을 지운다.
 * 추가로 GDP table의 경우는 string으로 되어있는 년도 값을 정수값으로, GDP값을 실수로 바꾸면서 1000으로 나누고 소수점 2자리만 남기고 반올림을 해서 Billion달러 단위로 바꾼다.
 * merge 함수는 gdp 테이블과 region 테이블을 하나로 합친다.
@@ -148,7 +148,7 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 
 ![elt flow from IMF api to database](https://github.com/tlsdbstjr/DataEngineering/blob/main/wiki_image/W1/IMF%20etl%20flow.png?raw=true)
 
-* Extract는 url에 요청을 보내면 json으로 데이터를 받아오기 때문에 json 형식의 파일을 반환한다.
+* Extract는 url에 요청을 보내면 json으로 데이터를 받아오기 때문에 json 형식의 파일을 반환한다. 이때, 처음 받는 것이라면 디스크에 받아온 데이터를 저장하고 나중에 다시 받아올 때, http 헤더의 if-Modified-Since 요소를 사용하여 서버쪽에서 업데이트 되지 않았다면 디스크 IO로 처리한다.
 * Transform은 받은 json 형식의 파일을 데이터프레임으로 저장한다. 이때, 데이터 처리를 용이하게 하기 위해 transpose를 한다. (최종적으로 함수 반환시 각 열은 년도 정보, 각 행은 국가 정보를 의미한다)
 * Load는 공통으로 Transform에서 받은 데이터프레임을 다시 데이터 베이스로 저장한다.
 * region 정보는 별도로 [ISO-3166-Countries-with-Regional-Codes](https://github.com/lukes/ISO-3166-Countries-with-Regional-Codes) 레포지토리에서 얻어온 csv파일을 읽어와서 데이터 프레임으로 변환한 뒤, load함수를 이용해서 데이터 베이스에 저장한다.
@@ -157,25 +157,25 @@ wikipedia로부터 표를 읽어오거나 IMF로부터 gdp데이터를 받아와
 ### 데이터 가공
 
 wikipedia에서 받아온 데이터는 row 하나가 각 국가를 의미하고 column으로는 gdp데이터, 국가 지역 구분 정보가 모두 들어있다. GDP가 100B$를 넘는 row를 출력하기 위해서는 조건문을 이용해서 데이터 프레임의 일부를 받아오는 기능을 사용하였다.
-```
+```python
 df[df['gdp'] >= 100.0]['country']
 ```
 또한 각 지역별 top5 GDP를 받아오기 위해서는 Group by 함수를 두번 이용해 지역별 top 5 국가를 추리고, 지역별 평균을 찾았다.
-```
+```python
 top5 = gdpData.groupby('Geographical subregion').apply(lambda x: x.sort_values('IMF Forecast').head(5))
 top5 = top5.reset_index(level = 0, drop=True)
 top5 = top5.groupby('Geographical subregion')['IMF Forecast'].mean()
 ```
 
 반면, 데이터베이스를 이용한 IMF데이터 가공을 위해서는 SQL 쿼리문을 이용해서 처리했다.
-```
+```sql
 SELECT DISTINCT i.name
 FROM imf_gdp g
 JOIN iso_country_name i ON i."alpha-3" = g.country
 WHERE g."2024" >= 100.0;
 ```
 위의 방법을 이용해서 2024년도에 100.0 Bilion을 넘는 데이터의 국가명을 출력해준다.
-```
+```sql
 WITH ranked_countries AS (
     SELECT 
         g.country,
@@ -205,11 +205,8 @@ ORDER BY avg_gdp DESC;"
 * 만약 데이터가 갱신되면 과거의 데이터는 어떻게 되어야 할까요? 과거의 데이터를 조회하는 게 필요하다면 ETL 프로세스를 어떻게 변경해야 할까요?
 
 >우선 "과거 데이터"의 정의와 과거 데이터 조회의 목적을 명확하게 정의할 필요가 있다. "과거 데이터"가 이전에 인터넷에서 받아온 데이터 전체를 의미하는지, 과거(지난 년도)의 GDP정보를 의미하는지를 우선 정의해야 할 필요가 있다. 우선 후자라면 그냥 IMF 홈페이지에서 받아온 정보를 사용하면 된다. url에 쿼리로 년도 지정을 안하면 1980년도 자료부터 순차적으로 2D데이터로 전해준다. 전자라면, 한 번 받을 때마다 2D 데이터가 쌓이는 꼴이 된다. 데이터베이스에 넣을때도 생각을 해봐야 한다. 매번 받을 때마다 페이지를 새로 만들것인지 다른 방법을 사용할 것인지. 우리팀의 해답은 다음과 같았다:
-
-*	새로운 데이터를 추가할 때, 열을 계속 추가로 붙이면서 데이터를 저장한다.
-
-*	위 방법의 연장으로 새로운 데이터를 추가할 때, 기존 데이터는 JSON으로 바꿔서 데이터 베이스에 넣고, 기존 테이블은 새로운 데이터로 채운다. 이 방법은 기존의 데이터가 이후로 자주 쓰이지 않는다는 전제에서 고민한 방법이다.
-
-*	시계열 데이터를 위한 데이터베이스를 사용한다. 아키텍쳐가 달라서 시계열 데이터 입출력이 훨씬 빠르다고 한다.
+> * 새로운 데이터를 추가할 때, 열을 계속 추가로 붙이면서 데이터를 저장한다.
+> * 위 방법의 연장으로 새로운 데이터를 추가할 때, 기존 데이터는 JSON으로 바꿔서 데이터 베이스에 넣고, 기존 테이블은 새로운 데이터로 채운다. 이 방법은 기존의 데이터가 이후로 자주 쓰이지 않는다는 전제에서 고민한 방법이다.
+> * 시계열 데이터를 위한 데이터베이스를 사용한다. 아키텍쳐가 달라서 시계열 데이터 입출력이 훨씬 빠르다고 한다.
 
 IMF에서 넘겨주는 데이터는 국가명을 알파벳 3글자로 보내준다. ISO 기준과 부합하는 이름이라 ISO 자료와 맵핑이 쉬웠다. 반면에 유저가 작성하는 wikipedia의 경우에는 통일된 국가명 기준이 없어서 매칭이 잘 되지 않았다. 당장 미국부터 매칭이 되지 않는다. 표준화의 중요성을 느낄 수 있었지만, 데이터 프로덕트를 만드는 과정은 결국 표준이 없는 데이터를 표준으로 가공해야 할 수도 있다. 데이터의 예외처리를 세심하게 할 필요가 있음을 느꼈다.
