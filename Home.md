@@ -8,4 +8,4 @@
 
 # 2 주차
 
-## 
+## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/2-주차-회고)
