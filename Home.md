@@ -5,3 +5,7 @@
 ## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/0,1주차%20회고)
 
 ## [Missions](https://github.com/tlsdbstjr/DataEngineering/wiki/W1-Missions)
+
+# 2 주차
+
+## 
