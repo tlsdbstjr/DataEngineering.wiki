@@ -49,7 +49,7 @@ M1 에서는 Process를 직접 이용해서 병렬 작업을 처리한다. Low l
 
 ## 프로그램 
 
-소스 코드가 길어서 여기에 직접 적지는 않는다. 대신 깃허브 리포티토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/M2.py)를 남겨둔다.
+소스 코드가 길어서 여기에 직접 적지는 않는다. 대신 깃허브 리포지토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/M2.py)를 남겨둔다.
 
 ## 생각
 
@@ -65,7 +65,7 @@ M2 프로그래밍 요구사항에 "Ensure all processes are started and complet
 
 ## 프로그램
 
-깃허브 리포티토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/M3.py)를 남겨둔다.
+깃허브 리포지토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/M3.py)를 남겨둔다.
 
 구현은 프로세스를 여러개 만들고, 큐를 두개 사용한다. 하나는 프로세스의 출력을 담는 큐, 하나는 큐에 접근하기 위한 세마포어로 쓰인다. 세마포어 큐에 1을 넣어두고 프로세스 여러개 중 하나가 큐에서 pop을 하면 다른 큐는 대기하고, 큐에서 pop을 받은 프로세스는 할 일 하고 다시 세마포어 큐에 얻어온 값 + 1을 해서 넣어주고 종료한다. 이렇게 실행하면 여러 프로세스가 순차적으로, 자기 순번을 알고 작업할 수 있다. 굳이 이렇게 하는 이유는 출력하면서 순서를 같이 보여줘야 하는데 큐의 순서를 알기 위해서는 자기가 몇 번째로 작동하는 프로세스인지 알아야 한다.
 
@@ -84,7 +84,7 @@ M2 프로그래밍 요구사항에 "Ensure all processes are started and complet
 
 ## 프로그램
 
-깃허브 리포티토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/multiprocessing_all_in_one.py)를 남겨둔다.
+깃허브 리포지토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/multiprocessing_all_in_one.py)를 남겨둔다.
 위의 개요의 순서대로 작동한다.
 
 ## 생각
@@ -96,6 +96,23 @@ M2 프로그래밍 요구사항에 "Ensure all processes are started and complet
 글을 적으면서 생각해 보니 empty()를 굳이 쓰지 않고 get_nowait() 함수만 쓰고 큐가 비어서 예외처리를 하는 상황에서 반복문을 탈출하면 되겠다 라는 생각이 들었다. 그러는 편이 훨씬 성능이 좋을 것이다. 수정 예정이다.
 
 # M5
+
+깃허브 리포지토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/multiprocessing_all_in_one.py)를 남겨둔다.
+
+깃허브
+
+## 개요
+전 트위터의 트윗 160만개의 데이터를 모아놓은 자료가 있다. 이 자료를 이용해서 단어를 추출하고, 빈도 높은 단어를 200를 샘플링 해서 wordcloud를 출력해 본다.
+
+## 프로그램
+
+깃허브 리포지토리 속 해당하는 파일로 가는 [링크](https://github.com/tlsdbstjr/DataEngineering/blob/main/W2/M5/M5.py)를 남겨둔다.
+
+특징으로는 160만개의 데이터를 처리하는데에는 시간이 조금 걸리므로 멀티 프로세싱(Pool)을 이용한다. M1칩 노트북 기준으로는 대략 45초 정도 걸린다.
+
+## 생각
+
+우선 결과가 시각적으로 나와서 굉장히 재미있는 활동이었다. 재미와는 별개로 
 
 # M6
 
