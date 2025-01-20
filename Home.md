@@ -11,3 +11,9 @@
 ## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/2-주차-회고)
 
 ## [Missions](https://github.com/tlsdbstjr/DataEngineering/wiki/W2-Missions)
+
+# 3 주차
+
+## [회고](https://github.com/tlsdbstjr/DataEngineering/wiki/3-주차-회고)
+
+## [Missions](https://github.com/tlsdbstjr/DataEngineering/wiki/W3-Missions)
